@@ -38,8 +38,18 @@ export async function getTransferById(id: string) {
       toStore: true,
       initiator: { select: { id: true, name: true } },
       approver: { select: { id: true, name: true } },
-      items: { include: { batch: { include: { drug: true } } } },
-    },
+      items: {
+        include: {
+          batch: {
+            include: {
+              drug: {
+                include: { category: true }  // ← add this
+              }
+            }
+          }
+        }
+      }
+    }
   });
 }
 
@@ -172,6 +182,7 @@ export async function generateCsv(transferId: string) {
     // Drug details (for pharmacy inventory import)
     drugName: item.batch.drug.name,
     genericName: item.batch.drug.genericName || "",
+    category: item.batch.drug.category?.name || "",
     brand: item.batch.drug.brand || "",
     dosage: item.batch.drug.dosage,
     unit: item.batch.drug.unit,
@@ -192,7 +203,7 @@ export async function generateCsv(transferId: string) {
   return stringify(rows, {
     header: true,
     columns: [
-      "drugName", "genericName", "brand", "dosage", "unit",
+      "drugName", "genericName", "category","brand", "dosage", "unit",
       "price", "costPrice", "barcode", "batchNumber", "expiryDate",
       "quantityTransferred", "fromStore", "toStore", "transferStatus", "date"
     ],
